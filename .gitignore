@@ -1,0 +1,10 @@
+# Credenciais reais (só o .example vai para o Git)
+**/config/db.properties
+
+# Build e IDE
+target/
+.idea/
+*.iml
+
+# Imagens enviadas
+uploads/

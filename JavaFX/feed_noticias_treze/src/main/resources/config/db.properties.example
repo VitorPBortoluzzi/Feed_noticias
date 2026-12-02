@@ -1,0 +1,6 @@
+db.url=jdbc:mysql://localhost:3306/museu_noticias?useSSL=false&serverTimezone=America/Sao_Paulo&allowPublicKeyRetrieval=true
+db.usuario=museu_app
+db.senha=troque_esta_senha
+
+# Pasta (fora do jar) onde ficam as imagens enviadas
+upload.pasta=uploads
