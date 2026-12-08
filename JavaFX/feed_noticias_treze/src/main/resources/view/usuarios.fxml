@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="br.museu.noticias.controller.UsuariosController" spacing="8">
+    <padding>
+        <Insets top="15" right="15" bottom="15" left="15"/>
+    </padding>
+
+    <ListView fx:id="lista" VBox.vgrow="ALWAYS"/>
+    <TextField fx:id="campoNome" promptText="Nome"/>
+    <TextField fx:id="campoEmail" promptText="E-mail"/>
+    <PasswordField fx:id="campoSenha" promptText="Senha (somente para novo usuário)"/>
+    <ComboBox fx:id="comboPerfil"/>
+    <HBox spacing="10">
+        <Button text="Criar novo" onAction="#criar"/>
+        <Button text="Salvar alterações" onAction="#salvar"/>
+        <Button text="Ativar / desativar" onAction="#alternar"/>
+        <Button text="Limpar" onAction="#atualizar"/>
+    </HBox>
+</VBox>

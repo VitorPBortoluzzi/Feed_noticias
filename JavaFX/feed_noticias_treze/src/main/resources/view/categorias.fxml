@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="br.museu.noticias.controller.CategoriasController" spacing="10">
+    <padding>
+        <Insets top="15" right="15" bottom="15" left="15"/>
+    </padding>
+
+    <ListView fx:id="lista" VBox.vgrow="ALWAYS"/>
+    <TextField fx:id="campoNome" promptText="Nome da categoria"/>
+    <HBox spacing="10">
+        <Button text="Adicionar" onAction="#adicionar"/>
+        <Button text="Renomear" onAction="#renomear"/>
+        <Button text="Ativar / desativar" onAction="#alternar"/>
+    </HBox>
+</VBox>

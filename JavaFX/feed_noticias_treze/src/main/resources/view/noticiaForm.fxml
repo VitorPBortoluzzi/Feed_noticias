@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="br.museu.noticias.controller.NoticiaFormController" spacing="8">
+    <padding>
+        <Insets top="15" right="15" bottom="15" left="15"/>
+    </padding>
+
+    <TextField fx:id="campoTitulo" promptText="Título"/>
+    <TextArea fx:id="campoResumo" promptText="Resumo" prefRowCount="3" wrapText="true"/>
+    <TextArea fx:id="campoTexto" promptText="Texto" wrapText="true" VBox.vgrow="ALWAYS"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <ComboBox fx:id="comboCategoria" promptText="Categoria"/>
+        <ComboBox fx:id="comboSituacao"/>
+        <CheckBox fx:id="checkDestaque" text="Destaque"/>
+    </HBox>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button text="Escolher capa" onAction="#escolherCapa"/>
+        <Label fx:id="rotuloCapa" text="Nenhuma imagem"/>
+    </HBox>
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button text="Cancelar" onAction="#fechar"/>
+        <Button text="Salvar" onAction="#salvar"/>
+    </HBox>
+</VBox>

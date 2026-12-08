@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="br.museu.noticias.controller.NoticiaController" fitToWidth="true">
+    <VBox spacing="12">
+        <padding>
+            <Insets top="20" right="20" bottom="20" left="20"/>
+        </padding>
+        <Label fx:id="rotuloTitulo" wrapText="true" style="-fx-font-size: 22px; -fx-font-weight: bold;"/>
+        <Label fx:id="rotuloDados" wrapText="true" style="-fx-opacity: 0.7;"/>
+        <ImageView fx:id="imagemCapa" fitWidth="600" preserveRatio="true"/>
+        <Label fx:id="rotuloTexto" wrapText="true"/>
+    </VBox>
+</ScrollPane>

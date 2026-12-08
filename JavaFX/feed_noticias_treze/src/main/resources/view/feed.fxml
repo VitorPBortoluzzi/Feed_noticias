@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="br.museu.noticias.controller.FeedController" spacing="10">
+    <padding>
+        <Insets top="15" right="15" bottom="15" left="15"/>
+    </padding>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Notícias do Museu" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="rotuloUsuario"/>
+        <Button fx:id="botaoNova" text="Nova notícia" onAction="#novaNoticia"/>
+        <Button fx:id="botaoGerenciar" text="Gerenciar" onAction="#gerenciar"/>
+        <Button fx:id="botaoCategorias" text="Categorias" onAction="#categorias"/>
+        <Button fx:id="botaoUsuarios" text="Usuários" onAction="#usuarios"/>
+        <Button text="Meus dados" onAction="#meusDados"/>
+        <Button text="Sair" onAction="#sair"/>
+    </HBox>
+    <HBox spacing="10">
+        <ComboBox fx:id="comboCategoria" promptText="Categoria" onAction="#filtrar"/>
+        <TextField fx:id="campoBusca" promptText="Palavra-chave" onAction="#filtrar" HBox.hgrow="ALWAYS"/>
+        <Button text="Buscar" onAction="#filtrar"/>
+        <Button text="Limpar" onAction="#limpar"/>
+    </HBox>
+    <ListView fx:id="listaNoticias" VBox.vgrow="ALWAYS"/>
+</VBox>

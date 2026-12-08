@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="br.museu.noticias.controller.MeusDadosController" spacing="10">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <TextField fx:id="campoNome" promptText="Nome"/>
+    <TextField fx:id="campoEmail" promptText="E-mail"/>
+    <Button text="Salvar dados" onAction="#salvarDados"/>
+    <Separator/>
+    <PasswordField fx:id="campoSenhaAtual" promptText="Senha atual"/>
+    <PasswordField fx:id="campoNovaSenha" promptText="Nova senha"/>
+    <Button text="Alterar senha" onAction="#alterarSenha"/>
+</VBox>

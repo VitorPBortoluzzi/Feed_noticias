@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="br.museu.noticias.controller.GestaoController" spacing="10">
+    <padding>
+        <Insets top="15" right="15" bottom="15" left="15"/>
+    </padding>
+
+    <ListView fx:id="lista" VBox.vgrow="ALWAYS"/>
+    <HBox spacing="10">
+        <Button text="Editar" onAction="#editar"/>
+        <Button text="Publicar" onAction="#publicar"/>
+        <Button text="Arquivar" onAction="#arquivar"/>
+        <Button text="Rascunho" onAction="#rascunho"/>
+        <Button text="Destacar / remover" onAction="#destacar"/>
+    </HBox>
+</VBox>
