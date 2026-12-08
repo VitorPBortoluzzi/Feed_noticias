@@ -92,3 +92,7 @@ CREATE TABLE noticia_midia (
     FOREIGN KEY (id_noticia) REFERENCES noticia(id) ON DELETE CASCADE
 );
 ```
+
+
+cd src\main\resources\config
+copy db.properties.example db.properties
