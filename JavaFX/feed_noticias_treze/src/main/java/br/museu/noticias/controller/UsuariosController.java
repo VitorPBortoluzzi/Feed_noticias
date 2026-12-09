@@ -5,7 +5,15 @@ import br.museu.noticias.model.Usuario;
 import br.museu.noticias.service.NegocioException;
 import br.museu.noticias.service.UsuarioService;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
+import javafx.scene.image.Image;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.ImagePattern;
+import javafx.scene.shape.Circle;
 import javafx.scene.control.*;
+
+import java.io.File;
 
 public class UsuariosController {
 
@@ -13,6 +21,8 @@ public class UsuariosController {
 
     @FXML
     private ListView<Usuario> lista;
+    @FXML
+    private CheckBox checkAtivos;
     @FXML
     private TextField campoNome;
     @FXML
@@ -29,9 +39,14 @@ public class UsuariosController {
             @Override
             protected void updateItem(Usuario u, boolean vazio) {
                 super.updateItem(u, vazio);
-                setText(vazio || u == null ? null
-                        : u.getNome() + " - " + u.getEmail() + " [" + u.getPerfil() + "]"
-                        + (u.isAtivo() ? "" : " (inativo)"));
+                setGraphic(vazio || u == null ? null : cartao(u));
+                pintar(this);
+            }
+
+            @Override
+            public void updateSelected(boolean selecionada) {
+                super.updateSelected(selecionada);
+                pintar(this);
             }
         });
         lista.getSelectionModel().selectedItemProperty().addListener((obs, antigo, u) -> {
@@ -44,10 +59,50 @@ public class UsuariosController {
         atualizar();
     }
 
+    private void pintar(ListCell<Usuario> celula) {
+        celula.setStyle(celula.isSelected() && !celula.isEmpty()
+                ? "-fx-background-color: #ffe8a3; -fx-border-color: #8b0000; -fx-border-width: 3;"
+                : "");
+    }
+
+    /** Foto ou inicial, nome e e-mail; perfil e estado a direita. */
+    private HBox cartao(Usuario u) {
+        Circle circulo = new Circle(20, Color.web("#dddddd"));
+        Label inicial = new Label(u.getNome().substring(0, 1).toUpperCase());
+        inicial.setStyle("-fx-text-fill: #222222; -fx-font-size: 16px;");
+        File foto = new File("uploads/perfil_" + u.getId());
+        if (foto.isFile()) {
+            circulo.setFill(new ImagePattern(new Image(foto.toURI().toString())));
+            inicial.setText("");
+        }
+
+        Label nome = new Label(u.getNome());
+        nome.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #222222;");
+        Label email = new Label(u.getEmail());
+        email.setStyle("-fx-text-fill: #555555;");
+
+        Region espaco = new Region();
+        HBox.setHgrow(espaco, Priority.ALWAYS);
+
+        Label perfil = new Label(String.valueOf(u.getPerfil()));
+        perfil.setStyle("-fx-text-fill: #222222;");
+        Label estado = new Label(u.isAtivo() ? "Ativo" : "Inativo");
+        estado.setStyle("-fx-text-fill: " + (u.isAtivo() ? "#1b6e20" : "#8b0000") + ";");
+        VBox direita = new VBox(2, perfil, estado);
+        direita.setAlignment(Pos.CENTER_RIGHT);
+
+        HBox linha = new HBox(12, new StackPane(circulo, inicial),
+                new VBox(2, nome, email), espaco, direita);
+        linha.setAlignment(Pos.CENTER_LEFT);
+        return linha;
+    }
+
     @FXML
     private void atualizar() {
         lista.getSelectionModel().clearSelection();
-        lista.getItems().setAll(service.listar());
+        lista.getItems().setAll(service.listar().stream()
+                .filter(u -> !checkAtivos.isSelected() || u.isAtivo())
+                .toList());
         campoNome.clear();
         campoEmail.clear();
         campoSenha.clear();

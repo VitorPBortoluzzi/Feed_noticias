@@ -2,19 +2,32 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.Circle?>
 
-<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-      fx:controller="br.museu.noticias.controller.MeusDadosController" spacing="10">
-    <padding>
-        <Insets top="20" right="20" bottom="20" left="20"/>
-    </padding>
+<HBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="br.museu.noticias.controller.MeusDadosController" spacing="25">
+    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
 
-    <TextField fx:id="campoNome" promptText="Nome"/>
-    <TextField fx:id="campoEmail" promptText="E-mail"/>
-    <Button text="Salvar dados" onAction="#salvarDados"/>
-    <Separator/>
-    <PasswordField fx:id="campoSenhaAtual" promptText="Senha atual"/>
-    <PasswordField fx:id="campoNovaSenha" promptText="Nova senha"/>
-    <Button text="Alterar senha" onAction="#alterarSenha"/>
-</VBox>
+    <!-- Esquerda: foto e botao -->
+    <VBox alignment="TOP_CENTER" spacing="15" minWidth="170">
+        <Circle fx:id="avatar" radius="75" fill="#cccccc"/>
+        <Button text="Mudar foto" onAction="#mudarFoto"/>
+    </VBox>
+
+    <!-- Direita: nome, biografia e dados -->
+    <VBox spacing="8" HBox.hgrow="ALWAYS">
+        <Label fx:id="rotuloNome" style="-fx-font-size: 22px; -fx-font-weight: bold;"/>
+        <TextArea fx:id="campoBio" promptText="Escreva um resumo sobre você" wrapText="true"
+                  prefRowCount="6" VBox.vgrow="ALWAYS"/>
+        <Button text="Salvar biografia" onAction="#salvarBio"/>
+        <Separator/>
+        <Label text="Meus dados" style="-fx-font-weight: bold;"/>
+        <TextField fx:id="campoNome" promptText="Nome ou apelido"/>
+        <TextField fx:id="campoEmail" promptText="E-mail"/>
+        <Button text="Salvar dados" onAction="#salvarDados"/>
+        <PasswordField fx:id="campoSenhaAtual" promptText="Senha atual"/>
+        <PasswordField fx:id="campoNovaSenha" promptText="Nova senha"/>
+        <Button text="Alterar senha" onAction="#alterarSenha"/>
+    </VBox>
+</HBox>

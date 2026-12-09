@@ -100,7 +100,7 @@ public class NoticiaFormController {
             }
             noticia.setDestaque(checkDestaque.isSelected());
             if (capa != null) {
-                noticia.setImagemCapa(copiarCapa());
+                noticia.setImagemCapa(copiar(capa));
             }
             noticiaService.salvar(noticia);
             fechar();
@@ -113,12 +113,60 @@ public class NoticiaFormController {
     }
 
     /** Copia a imagem para uploads/ com nome unico e devolve o caminho relativo. */
-    private String copiarCapa() throws IOException {
-        String nome = capa.getName();
+    private String copiar(File origem) throws IOException {
+        String nome = origem.getName();
         String destino = "uploads/" + UUID.randomUUID() + nome.substring(nome.lastIndexOf('.'));
         Files.createDirectories(Path.of("uploads"));
-        Files.copy(capa.toPath(), Path.of(destino));
+        Files.copy(origem.toPath(), Path.of(destino));
         return destino;
+    }
+
+    @FXML
+    private void inserirImagem() {
+        FileChooser seletor = new FileChooser();
+        seletor.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Imagens", "*.png", "*.jpg", "*.jpeg"));
+        File imagem = seletor.showOpenDialog(campoTexto.getScene().getWindow());
+        if (imagem == null) {
+            return;
+        }
+        try {
+            inserir("{{imagem:" + copiar(imagem) + "}}");
+        } catch (IOException e) {
+            new Alert(Alert.AlertType.ERROR, "Não foi possível copiar a imagem.").showAndWait();
+        }
+    }
+
+    @FXML
+    private void inserirVideo() {
+        String url = perguntar("Endereço do vídeo (https://...)");
+        if (url != null) {
+            inserir("{{video:" + url + "}}");
+        }
+    }
+
+    @FXML
+    private void inserirLink() {
+        String url = perguntar("Endereço do link (https://...)");
+        if (url == null) {
+            return;
+        }
+        String texto = perguntar("Texto que vai aparecer no link");
+        if (texto != null) {
+            inserir("{{link:" + url + "|" + texto.replace("}", "") + "}}");
+        }
+    }
+
+    private String perguntar(String pergunta) {
+        TextInputDialog dialogo = new TextInputDialog();
+        dialogo.setHeaderText(pergunta);
+        return dialogo.showAndWait().map(String::trim).filter(v -> !v.isEmpty()).orElse(null);
+    }
+
+    /** Escreve o marcador numa linha propria, onde esta o cursor. */
+    private void inserir(String marcador) {
+        campoTexto.insertText(campoTexto.getCaretPosition(), "\n" + marcador + "\n");
+        campoTexto.requestFocus();
     }
 
     @FXML

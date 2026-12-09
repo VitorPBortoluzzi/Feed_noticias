@@ -10,10 +10,12 @@
         <Insets top="15" right="15" bottom="15" left="15"/>
     </padding>
 
+    <Label text="Gerenciar Categorias" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
     <ListView fx:id="lista" VBox.vgrow="ALWAYS"/>
     <TextField fx:id="campoNome" promptText="Nome da categoria"/>
     <HBox spacing="10">
-        <Button text="Adicionar" onAction="#adicionar"/>
+        <Button text="＋ Adicionar" onAction="#adicionar"/>
+        <Region HBox.hgrow="ALWAYS"/>
         <Button text="Renomear" onAction="#renomear"/>
         <Button text="Ativar / desativar" onAction="#alternar"/>
     </HBox>

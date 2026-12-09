@@ -12,6 +12,11 @@
 
     <TextField fx:id="campoTitulo" promptText="Título"/>
     <TextArea fx:id="campoResumo" promptText="Resumo" prefRowCount="3" wrapText="true"/>
+    <HBox spacing="10">
+        <Button text="Inserir imagem" onAction="#inserirImagem"/>
+        <Button text="Inserir vídeo" onAction="#inserirVideo"/>
+        <Button text="Inserir link" onAction="#inserirLink"/>
+    </HBox>
     <TextArea fx:id="campoTexto" promptText="Texto" wrapText="true" VBox.vgrow="ALWAYS"/>
     <HBox spacing="10" alignment="CENTER_LEFT">
         <ComboBox fx:id="comboCategoria" promptText="Categoria"/>

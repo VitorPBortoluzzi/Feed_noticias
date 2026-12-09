@@ -15,6 +15,6 @@
         <Label fx:id="rotuloTitulo" wrapText="true" style="-fx-font-size: 22px; -fx-font-weight: bold;"/>
         <Label fx:id="rotuloDados" wrapText="true" style="-fx-opacity: 0.7;"/>
         <ImageView fx:id="imagemCapa" fitWidth="600" preserveRatio="true"/>
-        <Label fx:id="rotuloTexto" wrapText="true"/>
+        <VBox fx:id="conteudo" spacing="10"/>
     </VBox>
 </ScrollPane>

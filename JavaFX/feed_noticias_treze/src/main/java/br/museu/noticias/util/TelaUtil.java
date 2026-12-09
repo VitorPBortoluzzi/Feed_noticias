@@ -27,7 +27,7 @@ public final class TelaUtil {
                     TelaUtil.class.getResource("/view/" + nome + ".fxml"),
                     "Tela não encontrada: " + nome));
             if (palco.getScene() == null) {
-                palco.setScene(new Scene(raiz, 800, 500));
+                palco.setScene(new Scene(raiz, 1000, 650));
             } else {
                 palco.getScene().setRoot(raiz);
             }
