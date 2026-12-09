@@ -1,4 +1,4 @@
-package br.museu.noticias;
+package br.museu.noticias.util;
 
 import br.museu.noticias.dao.jdbc.UsuarioDAOJdbc;
 import br.museu.noticias.util.ArquivoUtil;
