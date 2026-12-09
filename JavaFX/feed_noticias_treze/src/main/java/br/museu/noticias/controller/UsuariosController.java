@@ -4,6 +4,7 @@ import br.museu.noticias.model.Perfil;
 import br.museu.noticias.model.Usuario;
 import br.museu.noticias.service.NegocioException;
 import br.museu.noticias.service.UsuarioService;
+import br.museu.noticias.util.FotoUtil;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.image.Image;
@@ -13,7 +14,6 @@ import javafx.scene.paint.ImagePattern;
 import javafx.scene.shape.Circle;
 import javafx.scene.control.*;
 
-import java.io.File;
 
 public class UsuariosController {
 
@@ -70,9 +70,9 @@ public class UsuariosController {
         Circle circulo = new Circle(20, Color.web("#dddddd"));
         Label inicial = new Label(u.getNome().substring(0, 1).toUpperCase());
         inicial.setStyle("-fx-text-fill: #222222; -fx-font-size: 16px;");
-        File foto = new File("uploads/perfil_" + u.getId());
-        if (foto.isFile()) {
-            circulo.setFill(new ImagePattern(new Image(foto.toURI().toString())));
+        Image foto = FotoUtil.carregar(u);
+        if (foto != null) {
+            circulo.setFill(new ImagePattern(foto));
             inicial.setText("");
         }
 

@@ -18,4 +18,12 @@ public interface UsuarioDAO extends GenericDAO<Usuario> {
     void atualizarSenha(int id, String novoHash);
 
     int contarPorPerfil(Perfil perfil);   // para criar o admin inicial
+
+    /** Bytes da foto, ou Optional.empty() se o usuario nao tiver. */
+    Optional<byte[]> buscarFoto(int id);
+
+    /** Grava a foto; null remove. */
+    void atualizarFoto(int id, byte[] foto);
+
+    void atualizarBiografia(int id, String biografia);
 }

@@ -6,6 +6,7 @@ import br.museu.noticias.model.Usuario;
 import br.museu.noticias.service.AuthService;
 import br.museu.noticias.service.CategoriaService;
 import br.museu.noticias.service.NoticiaService;
+import br.museu.noticias.util.FotoUtil;
 import br.museu.noticias.util.SessaoUsuario;
 import br.museu.noticias.util.TelaUtil;
 import javafx.animation.KeyFrame;
@@ -19,6 +20,7 @@ import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import javafx.scene.paint.ImagePattern;
 import javafx.scene.shape.Circle;
 import javafx.stage.Modality;
@@ -121,10 +123,13 @@ public class FeedController {
             case EDITOR -> "Editor";
             case LEITOR -> "Leitor";
         });
-        File foto = new File("uploads/perfil_" + u.getId());
-        inicial.setText(foto.isFile() ? "" : u.getNome().substring(0, 1).toUpperCase());
-        if (foto.isFile()) {
-            avatar.setFill(new ImagePattern(new Image(foto.toURI().toString())));
+        Image foto = FotoUtil.carregar(u);
+        if (foto != null) {
+            inicial.setText("");
+            avatar.setFill(new ImagePattern(foto));
+        } else {
+            inicial.setText(u.getNome().substring(0, 1).toUpperCase());
+            avatar.setFill(Color.web("#dddddd"));
         }
     }
 

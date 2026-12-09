@@ -13,8 +13,10 @@ import java.util.Optional;
 
 public class UsuarioDAOJdbc implements UsuarioDAO {
 
+    // A foto NAO vem aqui (pesada); so um indicador de que existe.
     private static final String COLUNAS =
-            "id, nome, email, senha_hash, perfil, ativo, data_cadastro";
+            "id, nome, email, senha_hash, perfil, ativo, data_cadastro, "
+                    + "biografia, (foto IS NOT NULL) AS tem_foto";
 
     @Override
     public void salvar(Usuario u) {
@@ -134,6 +136,48 @@ public class UsuarioDAOJdbc implements UsuarioDAO {
         }
     }
 
+    // ---------- foto e biografia ----------
+
+    @Override
+    public Optional<byte[]> buscarFoto(int id) {
+        String sql = "SELECT foto FROM usuario WHERE id = ?";
+        try (Connection con = ConexaoFactory.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.ofNullable(rs.getBytes("foto")) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Erro ao buscar foto: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public void atualizarFoto(int id, byte[] foto) {
+        String sql = "UPDATE usuario SET foto = ? WHERE id = ?";
+        try (Connection con = ConexaoFactory.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setBytes(1, foto);   // null grava NULL (remove a foto)
+            ps.setInt(2, id);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new DaoException("Erro ao atualizar foto: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public void atualizarBiografia(int id, String biografia) {
+        String sql = "UPDATE usuario SET biografia = ? WHERE id = ?";
+        try (Connection con = ConexaoFactory.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, biografia);
+            ps.setInt(2, id);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new DaoException("Erro ao atualizar biografia: " + e.getMessage(), e);
+        }
+    }
+
     // ---------- auxiliares ----------
 
     private Optional<Usuario> buscarUm(String sql, String valor, boolean numerico) {
@@ -160,6 +204,8 @@ public class UsuarioDAOJdbc implements UsuarioDAO {
         u.setSenhaHash(rs.getString("senha_hash"));
         u.setPerfil(Perfil.valueOf(rs.getString("perfil")));
         u.setAtivo(rs.getBoolean("ativo"));
+        u.setBiografia(rs.getString("biografia"));
+        u.setTemFoto(rs.getBoolean("tem_foto"));
         Timestamp ts = rs.getTimestamp("data_cadastro");
         if (ts != null) {
             u.setDataCadastro(ts.toLocalDateTime());

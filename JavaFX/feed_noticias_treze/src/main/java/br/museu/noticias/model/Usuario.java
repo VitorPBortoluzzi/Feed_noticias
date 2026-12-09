@@ -10,6 +10,8 @@ public class Usuario extends Entidade {
     private Perfil perfil = Perfil.LEITOR;
     private boolean ativo = true;
     private LocalDateTime dataCadastro;
+    private String biografia;
+    private boolean temFoto;   // indica se ha foto, sem carregar os bytes
 
     public Usuario() {
     }
@@ -74,6 +76,25 @@ public class Usuario extends Entidade {
 
     public void setDataCadastro(LocalDateTime dataCadastro) {
         this.dataCadastro = dataCadastro;
+    }
+
+    public String getBiografia() {
+        return biografia;
+    }
+
+    public void setBiografia(String biografia) {
+        if (biografia != null && biografia.trim().length() > 500) {
+            throw new IllegalArgumentException("A biografia deve ter no máximo 500 caracteres.");
+        }
+        this.biografia = (biografia == null || biografia.isBlank()) ? null : biografia.trim();
+    }
+
+    public boolean isTemFoto() {
+        return temFoto;
+    }
+
+    public void setTemFoto(boolean temFoto) {
+        this.temFoto = temFoto;
     }
 
     // Atalhos de permissao: delegam ao enum

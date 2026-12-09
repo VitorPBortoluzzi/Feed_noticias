@@ -13,6 +13,8 @@ CREATE TABLE usuario (
                          senha_hash     VARCHAR(100) NOT NULL,
                          perfil         ENUM('ADMINISTRADOR','EDITOR','LEITOR') NOT NULL DEFAULT 'LEITOR',
                          ativo          BOOLEAN NOT NULL DEFAULT TRUE,
+                         foto           MEDIUMBLOB NULL,
+                         biografia      VARCHAR(500) NULL,
                          data_cadastro  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -39,17 +41,4 @@ CREATE TABLE noticia (
                          CONSTRAINT fk_noticia_categoria FOREIGN KEY (id_categoria) REFERENCES categoria(id),
                          CONSTRAINT fk_noticia_autor     FOREIGN KEY (id_autor)     REFERENCES usuario(id),
                          INDEX idx_feed (situacao, destaque, data_publicacao)
-) ENGINE=InnoDB;
-
--- ---------- NOTICIA_MIDIA ----------
-CREATE TABLE noticia_midia (
-                               id          INT AUTO_INCREMENT PRIMARY KEY,
-                               id_noticia  INT NOT NULL,
-                               tipo        ENUM('IMAGEM','VIDEO') NOT NULL,
-                               caminho     VARCHAR(255) NOT NULL,   -- caminho relativo da imagem ou URL do video
-                               legenda     VARCHAR(200),
-                               ordem       INT NOT NULL,
-                               CONSTRAINT fk_midia_noticia FOREIGN KEY (id_noticia)
-                                   REFERENCES noticia(id) ON DELETE CASCADE,
-                               UNIQUE KEY uk_midia_ordem (id_noticia, tipo, ordem)
 ) ENGINE=InnoDB;

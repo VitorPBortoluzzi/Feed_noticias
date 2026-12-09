@@ -3,20 +3,17 @@ package br.museu.noticias.controller;
 import br.museu.noticias.model.Usuario;
 import br.museu.noticias.service.NegocioException;
 import br.museu.noticias.service.UsuarioService;
+import br.museu.noticias.util.FotoUtil;
 import br.museu.noticias.util.SessaoUsuario;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
+import javafx.scene.paint.Color;
 import javafx.scene.paint.ImagePattern;
 import javafx.scene.shape.Circle;
 import javafx.stage.FileChooser;
 
 import java.io.File;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 
 public class MeusDadosController {
 
@@ -43,26 +40,13 @@ public class MeusDadosController {
         campoNome.setText(logado.getNome());
         campoEmail.setText(logado.getEmail());
         rotuloNome.setText(logado.getNome());
+        campoBio.setText(logado.getBiografia() == null ? "" : logado.getBiografia());
         mostrarFoto(logado);
-        try {
-            Path bio = arquivoBio(logado);
-            if (Files.exists(bio)) {
-                campoBio.setText(Files.readString(bio));
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    private Path arquivoBio(Usuario u) {
-        return Path.of("uploads", "bio_" + u.getId() + ".txt");
     }
 
     private void mostrarFoto(Usuario u) {
-        File foto = new File("uploads/perfil_" + u.getId());
-        if (foto.isFile()) {
-            avatar.setFill(new ImagePattern(new Image(foto.toURI().toString())));
-        }
+        Image foto = FotoUtil.carregar(u);
+        avatar.setFill(foto != null ? new ImagePattern(foto) : Color.web("#dddddd"));
     }
 
     @FXML
@@ -76,31 +60,25 @@ public class MeusDadosController {
         }
         executar(() -> {
             Usuario u = SessaoUsuario.getInstancia().exigirLogado();
-            try {
-                Files.createDirectories(Path.of("uploads"));
-                Files.copy(escolhida.toPath(), Path.of("uploads", "perfil_" + u.getId()),
-                        StandardCopyOption.REPLACE_EXISTING);
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
+            service.alterarMinhaFoto(escolhida.toPath());
+            FotoUtil.invalidar(u.getId());
             mostrarFoto(u);
         }, "Foto atualizada.");
     }
 
     @FXML
-    private void salvarBio() {
+    private void removerFoto() {
         executar(() -> {
-            if (campoBio.getText().length() > 500) {
-                throw new NegocioException("A biografia deve ter no máximo 500 caracteres.");
-            }
-            try {
-                Files.createDirectories(Path.of("uploads"));
-                Files.writeString(arquivoBio(SessaoUsuario.getInstancia().exigirLogado()),
-                        campoBio.getText());
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        }, "Biografia salva.");
+            Usuario u = SessaoUsuario.getInstancia().exigirLogado();
+            service.removerMinhaFoto();
+            FotoUtil.invalidar(u.getId());
+            mostrarFoto(u);
+        }, "Foto removida.");
+    }
+
+    @FXML
+    private void salvarBio() {
+        executar(() -> service.alterarMinhaBiografia(campoBio.getText()), "Biografia salva.");
     }
 
     @FXML

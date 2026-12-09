@@ -24,7 +24,6 @@ public class NoticiaDAOJdbc implements NoticiaDAO {
                     + "JOIN categoria c ON c.id = n.id_categoria "
                     + "JOIN usuario u ON u.id = n.id_autor ";
 
-    private final MidiaDAOJdbc midiaDao = new MidiaDAOJdbc();
 
     // ---------- INSERT / UPDATE (com midias, em transacao) ----------
 
@@ -32,34 +31,22 @@ public class NoticiaDAOJdbc implements NoticiaDAO {
     public void salvar(Noticia n) {
         String sql = "INSERT INTO noticia (titulo, resumo, texto, imagem_capa, id_categoria, id_autor, "
                 + "situacao, destaque, data_publicacao) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        try (Connection con = ConexaoFactory.getConexao()) {
-            con.setAutoCommit(false);
-            try {
-                try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-                    ps.setString(1, n.getTitulo());
-                    ps.setString(2, n.getResumo());
-                    ps.setString(3, n.getTexto());
-                    ps.setString(4, n.getImagemCapa());
-                    ps.setInt(5, n.getCategoria().getId());
-                    ps.setInt(6, n.getAutor().getId());
-                    ps.setString(7, n.getSituacao().name());
-                    ps.setBoolean(8, n.isDestaque());
-                    ps.setTimestamp(9, paraTimestamp(n.getDataPublicacao()));
-                    ps.executeUpdate();
-                    try (ResultSet keys = ps.getGeneratedKeys()) {
-                        if (keys.next()) {
-                            n.setId(keys.getInt(1));
-                        }
-                    }
+        try (Connection con = ConexaoFactory.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, n.getTitulo());
+            ps.setString(2, n.getResumo());
+            ps.setString(3, n.getTexto());
+            ps.setString(4, n.getImagemCapa());
+            ps.setInt(5, n.getCategoria().getId());
+            ps.setInt(6, n.getAutor().getId());
+            ps.setString(7, n.getSituacao().name());
+            ps.setBoolean(8, n.isDestaque());
+            ps.setTimestamp(9, paraTimestamp(n.getDataPublicacao()));
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    n.setId(keys.getInt(1));
                 }
-                for (Midia m : n.getMidias()) {
-                    m.setIdNoticia(n.getId());
-                    midiaDao.inserir(con, m);
-                }
-                con.commit();
-            } catch (SQLException | RuntimeException e) {
-                con.rollback();
-                throw e;
             }
         } catch (SQLException e) {
             throw new DaoException("Erro ao salvar notícia: " + e.getMessage(), e);
@@ -70,32 +57,18 @@ public class NoticiaDAOJdbc implements NoticiaDAO {
     public void atualizar(Noticia n) {
         String sql = "UPDATE noticia SET titulo = ?, resumo = ?, texto = ?, imagem_capa = ?, "
                 + "id_categoria = ?, situacao = ?, destaque = ?, data_publicacao = ? WHERE id = ?";
-        try (Connection con = ConexaoFactory.getConexao()) {
-            con.setAutoCommit(false);
-            try {
-                try (PreparedStatement ps = con.prepareStatement(sql)) {
-                    ps.setString(1, n.getTitulo());
-                    ps.setString(2, n.getResumo());
-                    ps.setString(3, n.getTexto());
-                    ps.setString(4, n.getImagemCapa());
-                    ps.setInt(5, n.getCategoria().getId());
-                    ps.setString(6, n.getSituacao().name());
-                    ps.setBoolean(7, n.isDestaque());
-                    ps.setTimestamp(8, paraTimestamp(n.getDataPublicacao()));
-                    ps.setInt(9, n.getId());
-                    ps.executeUpdate();
-                }
-                // estrategia simples: apaga e regrava as midias
-                midiaDao.excluirPorNoticia(con, n.getId());
-                for (Midia m : n.getMidias()) {
-                    m.setIdNoticia(n.getId());
-                    midiaDao.inserir(con, m);
-                }
-                con.commit();
-            } catch (SQLException | RuntimeException e) {
-                con.rollback();
-                throw e;
-            }
+        try (Connection con = ConexaoFactory.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, n.getTitulo());
+            ps.setString(2, n.getResumo());
+            ps.setString(3, n.getTexto());
+            ps.setString(4, n.getImagemCapa());
+            ps.setInt(5, n.getCategoria().getId());
+            ps.setString(6, n.getSituacao().name());
+            ps.setBoolean(7, n.isDestaque());
+            ps.setTimestamp(8, paraTimestamp(n.getDataPublicacao()));
+            ps.setInt(9, n.getId());
+            ps.executeUpdate();
         } catch (SQLException e) {
             throw new DaoException("Erro ao atualizar notícia: " + e.getMessage(), e);
         }
@@ -126,14 +99,7 @@ public class NoticiaDAOJdbc implements NoticiaDAO {
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) {
-                    return Optional.empty();
-                }
-                Noticia n = mapear(rs, true);
-                for (Midia m : midiaDao.listarPorNoticia(con, n.getId())) {
-                    n.adicionarMidia(m);
-                }
-                return Optional.of(n);
+                return rs.next() ? Optional.of(mapear(rs, true)) : Optional.empty();
             }
         } catch (SQLException e) {
             throw new DaoException("Erro ao buscar notícia: " + e.getMessage(), e);

@@ -1,9 +1,6 @@
 package br.museu.noticias.model;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public class Noticia extends Entidade {
 
@@ -17,7 +14,6 @@ public class Noticia extends Entidade {
     private boolean destaque;
     private LocalDateTime dataCriacao;
     private LocalDateTime dataPublicacao;
-    private final List<Midia> midias = new ArrayList<>();
 
     public Noticia() {
     }
@@ -123,25 +119,6 @@ public class Noticia extends Entidade {
         this.dataPublicacao = dataPublicacao;
     }
 
-    /** Lista somente leitura: use adicionarMidia/removerMidia para alterar. */
-    public List<Midia> getMidias() {
-        return Collections.unmodifiableList(midias);
-    }
-
-    public void adicionarMidia(Midia midia) {
-        if (midia == null) {
-            throw new IllegalArgumentException("Mídia inválida.");
-        }
-        midias.add(midia);
-    }
-
-    public void removerMidia(Midia midia) {
-        midias.remove(midia);
-    }
-
-    public void limparMidias() {
-        midias.clear();
-    }
 
     // ---- Regras de dominio simples ----
 

@@ -7,9 +7,16 @@ import br.museu.noticias.model.Usuario;
 import br.museu.noticias.util.SenhaUtil;
 import br.museu.noticias.util.SessaoUsuario;
 
+import javax.imageio.ImageIO;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 
 public class UsuarioService {
+
+    public static final long TAMANHO_MAXIMO_FOTO = 2L * 1024 * 1024;   // 2 MB
 
     private final UsuarioDAO usuarioDao;
 
@@ -85,6 +92,44 @@ public class UsuarioService {
         String novoHash = SenhaUtil.hash(novaSenha);
         usuarioDao.atualizarSenha(logado.getId(), novoHash);
         logado.setSenhaHash(novoHash);
+    }
+
+    /** Troca a foto do usuario logado a partir do arquivo escolhido na tela. */
+    public void alterarMinhaFoto(Path arquivo) {
+        Usuario logado = SessaoUsuario.getInstancia().exigirLogado();
+        try {
+            if (arquivo == null || !Files.isRegularFile(arquivo)) {
+                throw new IllegalArgumentException("Arquivo inválido.");
+            }
+            if (Files.size(arquivo) > TAMANHO_MAXIMO_FOTO) {
+                throw new IllegalArgumentException("A foto deve ter no máximo 2 MB.");
+            }
+            if (ImageIO.read(arquivo.toFile()) == null) {
+                throw new IllegalArgumentException("O arquivo não é uma imagem válida (use JPG ou PNG).");
+            }
+            usuarioDao.atualizarFoto(logado.getId(), Files.readAllBytes(arquivo));
+            logado.setTemFoto(true);
+        } catch (IOException e) {
+            throw new NegocioException("Não foi possível ler a imagem: " + e.getMessage());
+        }
+    }
+
+    public void removerMinhaFoto() {
+        Usuario logado = SessaoUsuario.getInstancia().exigirLogado();
+        usuarioDao.atualizarFoto(logado.getId(), null);
+        logado.setTemFoto(false);
+    }
+
+    public void alterarMinhaBiografia(String biografia) {
+        Usuario logado = SessaoUsuario.getInstancia().exigirLogado();
+        logado.setBiografia(biografia);   // valida o limite de 500
+        usuarioDao.atualizarBiografia(logado.getId(), logado.getBiografia());
+    }
+
+    /** Para exibir a foto de qualquer usuario (feed, lista de usuarios). */
+    public Optional<byte[]> buscarFoto(int idUsuario) {
+        SessaoUsuario.getInstancia().exigirLogado();
+        return usuarioDao.buscarFoto(idUsuario);
     }
 
     // ---------- auxiliares ----------
